@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>神经网络课程 — 期末课程贡献总结 - 神经网络</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "\u795e\u7ecf\u7f51\u7edc\u8bfe\u7a0b \u2014 \u671f\u672b\u8bfe\u7a0b\u8d21\u732e\u603b\u7ed3";
+        var mkdocs_page_input_path = "course_summary.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> 神经网络
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">首页</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../carla_yolo_detection/">自动驾驶感知系统</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">神经网络</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">神经网络课程 — 期末课程贡献总结</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/OpenHUTB/nn/edit/master/docs/course_summary.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="_1">神经网络课程 — 期末课程贡献总结</h1>
+<blockquote>
+<p>课程：神经网络<br />
+作者：2659045372-hash<br />
+统计区间：2026年3月 ~ 2026年5月<br />
+合并PR数量：11 个</p>
+</blockquote>
+<hr />
+<h2 id="_2">目录</h2>
+<ul>
+<li><a href="#一svm-算法改进与实现">一、SVM 算法改进与实现</a></li>
+<li><a href="#二python-代码质量优化">二、Python 代码质量优化</a></li>
+<li><a href="#21-内存与性能优化">2.1 内存与性能优化</a></li>
+<li><a href="#22-pep-8-规范修复">2.2 PEP 8 规范修复</a></li>
+<li><a href="#23-bug-修复">2.3 Bug 修复</a></li>
+<li><a href="#24-代码清理">2.4 代码清理</a></li>
+<li><a href="#三总结">三、总结</a></li>
+</ul>
+<hr />
+<h2 id="svm">一、SVM 算法改进与实现</h2>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/5274">#5274</a> — 改进了SVM</strong> (2026-04-11)</p>
+<h3 id="_3">修改概述</h3>
+<ul>
+<li>补全了 SVM 作业中的核函数实现、损失函数对比及多分类任务代码。</li>
+<li>优化了模型准确率，使核 SVM 在非线性数据集上的训练准确率达到 <strong>99.0%</strong>。</li>
+<li>为核心代码添加了详尽的行级中文注释，并全面更新了项目文档。</li>
+</ul>
+<h3 id="_4">详细内容</h3>
+<p><strong>1. 算法补全与优化：</strong></p>
+<ul>
+<li>在 <code>svm_improved.py</code> 中实现了支持 RBF、多项式等核函数的 SVM，并通过引入 <code>StandardScaler</code> 标准化和精调超参数（C=10.0, gamma=0.5），将非线性分类准确率从 ~70% 提升至 <strong>99%</strong>。</li>
+<li>新增 <code>svm_comparison.py</code>，对比了平方误差、交叉熵（逻辑回归）与合页损失（SVM）三种线性分类方法的性能。</li>
+<li>新增 <code>svm_multi.py</code>，采用 <strong>One-vs-Rest (OvR)</strong> 策略实现了三分类 SVM，测试准确率达到 <strong>98.67%</strong>。</li>
+</ul>
+<p><strong>2. 代码规范与文档：</strong></p>
+<ul>
+<li>为 <code>svm_improved.py</code> 提供了完整的中文行级注释，方便初学者理解。</li>
+<li>重写了 <code>README.md</code>，修正了原文档中关于数据集描述和文件名的错误，并补充了详细的运行指南与实验结果。</li>
+</ul>
+<p><strong>3. 环境兼容性修复：</strong></p>
+<ul>
+<li>解决了 Windows 控制台下的 Unicode 编码（GBK）显示报错问题。</li>
+<li>处理了特定环境下 Matplotlib 后端引发的循环引用异常，确保脚本在 CLI 模式下稳定运行。</li>
+</ul>
+<h3 id="_5">测试情况</h3>
+<ul>
+<li><strong>操作系统</strong>：Windows 10/11</li>
+<li><strong>Python 版本</strong>：Python 3.x (Anaconda 环境)</li>
+<li><strong>测试流程</strong>：</li>
+<li>运行 <code>svm_improved.py</code>：验证核函数正确性及与 Scikit-learn 的基准对比</li>
+<li>运行 <code>svm_comparison.py</code>：验证三种损失函数在线性数据集上的收敛情况</li>
+<li>运行 <code>svm_multi.py</code>：验证多分类逻辑的有效性</li>
+<li>语法检查：所有文件均通过 <code>py_compile</code> 验证</li>
+</ul>
+<h3 id="_6">运行效果</h3>
+<p><strong>核 SVM 性能 (Part 1)</strong>
+- 训练准确率：<strong>99.00%</strong>
+- 测试准确率：<strong>96.00%</strong>
+- 结论：自定义实现与 sklearn 高效库的差异极小，成功解决非线性分类问题。</p>
+<p><strong>多分类结果 (Part 3)</strong>
+- 训练准确率 (3-Class)：<strong>97.67%</strong>
+- 测试准确率 (3-Class)：<strong>98.67%</strong></p>
+<p><strong>控制台输出示例：</strong></p>
+<pre><code>********************************************************************************
+数据集: 非线性数据 (需要核函数处理) (kernel)
+********************************************************************************
+方法1: 改进的自定义SVM实现
+----------------------------------------
+使用核函数: RBF (C=10.0, gamma=0.5)
+训练准确率: 99.00%
+测试准确率: 96.00%
+[OK] 改进完成!
+</code></pre>
+<p><img alt="SVM运行效果" src="https://github.com/user-attachments/assets/3872896e-302f-4038-aa41-c89c2de72aaf" /></p>
+<hr />
+<h2 id="python">二、Python 代码质量优化</h2>
+<p>针对项目中多个模块的 Python 代码进行了系统性质量优化，涵盖内存效率、PEP 8 规范、Bug 修复及代码清理四大类，共 10 个 PR。</p>
+<h3 id="21">2.1 内存与性能优化</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6599">#6599</a> — 优化 <code>str.join()</code> 内存效率</strong> (2026-05-20)</p>
+<p>将 <code>torcs_end2end/snakeoil3_gym.py</code> 中 <code>' '.join([str(x) for x in v])</code> 改为 <code>' '.join(str(x) for x in v)</code>。<code>str.join()</code> 接受任意可迭代对象，使用生成器表达式比列表推导式更节省内存，因为不需要创建中间列表。</p>
+<h3 id="22-pep-8">2.2 PEP 8 规范修复</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6598">#6598</a> — 使用 <code>is None</code> 替代 <code>== None</code></strong> (2026-05-20)</p>
+<p>修复 <code>carla_CAM/visualizer/roc_functions.py</code> 中的比较方式。PEP 8 明确建议使用 <code>is None</code> 进行单例比较。<code>== None</code> 会调用对象的 <code>__eq__</code> 方法，对自定义相等行为的对象可能返回意外结果。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6567">#6567</a> — 移除冗余的 <code>(object)</code> 继承</strong> (2026-05-15)</p>
+<p>移除 <code>biomechanical_platform/main.py</code> 中 <code>class RCCarNode(object):</code> 的 <code>(object)</code> 继承。Python 3 中所有类都隐式继承自 <code>object</code>，无需显式声明。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6570">#6570</a> — 修复包初始化文件名</strong> (2026-05-15)</p>
+<p>将 <code>src/box/_init_.py</code> 重命名为 <code>src/box/__init__.py</code>（单下划线→双下划线）。文件名使用单下划线会导致 Python 无法将 <code>src/box/</code> 识别为包，使用 <code>git mv</code> 进行重命名。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6563">#6563</a> — 替换已弃用的 <code>np.int()</code> 为 <code>int()</code></strong> (2026-05-15)</p>
+<p>将 <code>active_lane_keeping/lane.py</code> 中 4 处 <code>np.int()</code> 替换为 Python 内置 <code>int()</code>。<code>np.int()</code> 在 NumPy 1.20 中标记为弃用，1.24 中被移除，替换后功能完全等价，但修复了 NumPy 1.24+ 环境下的 <code>AttributeError</code>。</p>
+<h3 id="23-bug">2.3 Bug 修复</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6597">#6597</a> — 修复内置函数遮蔽问题</strong> (2026-05-20)</p>
+<p>修复 <code>active_lane_keeping/main.py</code> 中 6 个函数使用 <code>id</code> 作为参数名的问题，遮蔽了 Python 内置的 <code>id()</code> 函数。将所有函数的 <code>id</code> 参数重命名为 <code>run_id</code>，涉及 <code>log_parameters</code>、<code>run</code>、<code>get_logger</code>、<code>twiddle</code>、<code>no_adapt</code>、<code>make_path</code> 六个函数。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6596">#6596</a> — 修复文件句柄泄漏</strong> (2026-05-20)</p>
+<p>修复 <code>yolov4_vehicle_inspection/get_dr_txt.py</code> 中 <code>detect_image</code> 方法的文件句柄泄漏问题。将裸 <code>open()/close()</code> 替换为 <code>with</code> 上下文管理器，确保文件在异常情况下也能正确关闭。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6595">#6595</a> — 修复可变默认参数</strong> (2026-05-20)</p>
+<p>修复 <code>yolov4_vehicle_inspection/yolo.py</code> 中 <code>detect_image</code> 方法使用 <code>cars=[]</code> 和 <code>car_not_vis=[]</code> 作为默认参数。Python 中可变默认参数在函数定义时只创建一次，后续调用共享同一个列表对象，导致状态泄漏。修复方式：将默认值改为 <code>None</code>，在函数体内创建新列表。</p>
+<h3 id="24">2.4 代码清理</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6569">#6569</a> — 删除重复脚本代码</strong> (2026-05-15)</p>
+<p>删除 <code>box/test.simulator.py</code> 中第 79-172 行的重复独立脚本（含裸 <code>except:</code> 和语法问题），保留第 1-78 行结构正确的测试函数。文件从 172 行精简至 78 行，消除了语法错误和重复逻辑。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6564">#6564</a> — 修正拼写错误</strong> (2026-05-15)</p>
+<p>修正 <code>active_lane_keeping/agent.py</code> 中参数名 <code>suface_upper_threshold</code> → <code>surface_upper_threshold</code>（补全缺失的字母 <code>r</code>），同时修正了文档字符串中的类型注解。</p>
+<hr />
+<h2 id="_7">三、总结</h2>
+<p>本课程期间共提交并合并 <strong>11 个 Pull Request</strong>，覆盖以下方向：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>PR 数量</th>
+<th>代表PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算法改进</td>
+<td>1</td>
+<td><a href="https://github.com/OpenHUTB/nn/pull/5274">#5274</a> SVM核函数实现与优化</td>
+</tr>
+<tr>
+<td>内存与性能</td>
+<td>1</td>
+<td><a href="https://github.com/OpenHUTB/nn/pull/6599">#6599</a> 生成器表达式优化</td>
+</tr>
+<tr>
+<td>PEP 8 规范</td>
+<td>4</td>
+<td><a href="https://github.com/OpenHUTB/nn/pull/6598">#6598</a> <code>is None</code>, <a href="https://github.com/OpenHUTB/nn/pull/6567">#6567</a> 移除(object), <a href="https://github.com/OpenHUTB/nn/pull/6570">#6570</a> <code>__init__.py</code>, <a href="https://github.com/OpenHUTB/nn/pull/6563">#6563</a> 替换np.int()</td>
+</tr>
+<tr>
+<td>Bug 修复</td>
+<td>3</td>
+<td><a href="https://github.com/OpenHUTB/nn/pull/6597">#6597</a> 内置函数遮蔽, <a href="https://github.com/OpenHUTB/nn/pull/6596">#6596</a> 文件句柄泄漏, <a href="https://github.com/OpenHUTB/nn/pull/6595">#6595</a> 可变默认参数</td>
+</tr>
+<tr>
+<td>代码清理</td>
+<td>2</td>
+<td><a href="https://github.com/OpenHUTB/nn/pull/6569">#6569</a> 删除重复代码, <a href="https://github.com/OpenHUTB/nn/pull/6564">#6564</a> 拼写修正</td>
+</tr>
+</tbody>
+</table>
+<p>涉及模块：<code>active_lane_keeping</code>(4)、<code>yolov4_vehicle_inspection</code>(2)、<code>carla_CAM</code>(1)、<code>torcs_end2end</code>(1)、<code>biomechanical_platform</code>(1)、<code>box</code>(2)、<code>SVM</code>(1)，体现对神经网络课程项目中多个子系统的全面关注与持续改进。</p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+      <p>OpenHUTB 版权所有 &copy; 2026</p>
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/OpenHUTB/nn" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../extra.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
