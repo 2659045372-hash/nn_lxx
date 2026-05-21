@@ -85,6 +85,7 @@ GitHub Pages：<a href="https://2659045372-hash.github.io/nn_lxx/">https://26590
 <p>本课程是计算机科学与技术专业核心课程《神经网络》，内容涵盖线性回归、Softmax回归、支持向量机、卷积神经网络、循环神经网络、注意力机制、高斯混合模型、受限玻尔兹曼机、强化学习等核心主题。在完成课程作业和项目实践的过程中，我深入参与了开源项目 <a href="https://github.com/OpenHUTB/nn">OpenHUTB/nn</a> 的代码贡献，围绕算法改进与Python代码质量两个方向，累计提交并合并了 <strong>11 个 Pull Request</strong>。</p>
 <p>本文档从算法理论、工程实践、代码规范三个维度，详细梳理每个 PR 的修改背景、技术原理、实际效果与经验总结，作为期末课程的综合报告。</p>
 <hr />
+<p><img alt="PR合并时间线" src="../images/pr_timeline.png" /></p>
 <h2 id="_3">目录</h2>
 <ul>
 <li><a href="#一svm-算法改进与实现">一、SVM 算法改进与实现</a></li>
@@ -325,8 +326,10 @@ L_{Hinge} = \frac{1}{N}\sum_i \max(0, 1 - y_i \cdot f(x_i))
 [OK] 改进完成!
 </code></pre>
 <p><img alt="SVM运行效果" src="https://github.com/user-attachments/assets/3872896e-302f-4038-aa41-c89c2de72aaf" /></p>
+<p><img alt="SVM改进前后准确率对比" src="../images/svm_accuracy.png" /></p>
 <hr />
 <h2 id="python">二、Python 代码质量优化</h2>
+<p><img alt="代码质量PR分类明细" src="../images/code_quality_detail.png" /></p>
 <p>在参与项目的过程中，我发现多个模块存在 Python 代码质量问题——有些是潜在 bug，有些是不符合语言规范，有些影响性能或可维护性。针对这些问题，我提交并合并了 <strong>10 个代码质量修复 PR</strong>，涵盖内存效率、PEP 8 规范、Bug 修复及代码清理四大类。</p>
 <h3 id="21">2.1 内存与性能优化</h3>
 <p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6599">#6599</a> — 优化 <code>str.join()</code> 内存效率</strong>（合并于 2026-05-20）</p>
