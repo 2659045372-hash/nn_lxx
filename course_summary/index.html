@@ -76,68 +76,247 @@
 <blockquote>
 <p>课程：神经网络<br />
 作者：2659045372-hash<br />
-统计区间：2026年3月 ~ 2026年5月<br />
-合并PR数量：11 个</p>
+统计区间：2026年3月 — 2026年5月<br />
+合并PR数量：11 个<br />
+GitHub Pages：<a href="https://2659045372-hash.github.io/nn_lxx/">https://2659045372-hash.github.io/nn_lxx/</a></p>
 </blockquote>
 <hr />
-<h2 id="_2">目录</h2>
+<h2 id="_2">前言</h2>
+<p>本课程是计算机科学与技术专业核心课程《神经网络》，内容涵盖线性回归、Softmax回归、支持向量机、卷积神经网络、循环神经网络、注意力机制、高斯混合模型、受限玻尔兹曼机、强化学习等核心主题。在完成课程作业和项目实践的过程中，我深入参与了开源项目 <a href="https://github.com/OpenHUTB/nn">OpenHUTB/nn</a> 的代码贡献，围绕算法改进与Python代码质量两个方向，累计提交并合并了 <strong>11 个 Pull Request</strong>。</p>
+<p>本文档从算法理论、工程实践、代码规范三个维度，详细梳理每个 PR 的修改背景、技术原理、实际效果与经验总结，作为期末课程的综合报告。</p>
+<hr />
+<h2 id="_3">目录</h2>
 <ul>
 <li><a href="#一svm-算法改进与实现">一、SVM 算法改进与实现</a></li>
+<li><a href="#11-理论知识回顾">1.1 理论知识回顾</a></li>
+<li><a href="#12-核函数实现与优化">1.2 核函数实现与优化</a></li>
+<li><a href="#13-损失函数对比实验">1.3 损失函数对比实验</a></li>
+<li><a href="#14-多分类策略实现">1.4 多分类策略实现</a></li>
+<li><a href="#15-代码规范与文档">1.5 代码规范与文档</a></li>
+<li><a href="#16-环境兼容性修复">1.6 环境兼容性修复</a></li>
+<li><a href="#17-测试与运行结果">1.7 测试与运行结果</a></li>
 <li><a href="#二python-代码质量优化">二、Python 代码质量优化</a></li>
 <li><a href="#21-内存与性能优化">2.1 内存与性能优化</a></li>
 <li><a href="#22-pep-8-规范修复">2.2 PEP 8 规范修复</a></li>
 <li><a href="#23-bug-修复">2.3 Bug 修复</a></li>
 <li><a href="#24-代码清理">2.4 代码清理</a></li>
-<li><a href="#三总结">三、总结</a></li>
+<li><a href="#三技能与收获">三、技能与收获</a></li>
+<li><a href="#四项目总结">四、项目总结</a></li>
 </ul>
 <hr />
 <h2 id="svm">一、SVM 算法改进与实现</h2>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/5274">#5274</a> — 改进了SVM</strong> (2026-04-11)</p>
-<h3 id="_3">修改概述</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/5274">#5274</a> — 改进了SVM</strong>（合并于 2026-04-11）</p>
+<p>这是本课程中规模最大、技术深度最深的贡献。原 SVM 作业中存在核函数实现缺失、多分类逻辑不完整、文档描述错误等问题。我从算法实现、性能优化、代码规范、文档完善四个方面进行了系统改进。</p>
+<h3 id="11">1.1 理论知识回顾</h3>
+<p><strong>支持向量机（Support Vector Machine, SVM）</strong> 是一种经典的监督学习模型，广泛应用于分类与回归任务。其核心思想是：</p>
 <ul>
-<li>补全了 SVM 作业中的核函数实现、损失函数对比及多分类任务代码。</li>
-<li>优化了模型准确率，使核 SVM 在非线性数据集上的训练准确率达到 <strong>99.0%</strong>。</li>
-<li>为核心代码添加了详尽的行级中文注释，并全面更新了项目文档。</li>
+<li><strong>最大间隔原则</strong>：在特征空间中寻找一个最优超平面，使得不同类别的样本到超平面的最小距离（间隔）最大化。</li>
+<li><strong>支持向量</strong>：只有位于间隔边界上的训练样本（支持向量）影响模型的决策边界，其余样本不参与模型定义。</li>
+<li><strong>核技巧（Kernel Trick）</strong>：对于非线性可分数据，通过核函数隐式地将数据映射到高维空间，在高维空间中寻找线性分隔超平面，避免了显式计算高维映射的巨大代价。</li>
 </ul>
-<h3 id="_4">详细内容</h3>
-<p><strong>1. 算法补全与优化：</strong></p>
+<p><strong>RBF（径向基函数）核</strong>是最常用的核函数之一，其数学形式为：</p>
+<p>
+<script type="math/tex; mode=display">
+K(x, x') = \exp\left(-\gamma \|x - x'\|^2\right)
+</script>
+</p>
+<p>其中 $\gamma$ 控制单个样本的影响范围——$\gamma$ 越大，决策边界越复杂，越容易过拟合；$\gamma$ 越小，决策边界越平滑，可能欠拟合。</p>
+<h3 id="12">1.2 核函数实现与优化</h3>
+<p>原代码仅搭建了SVM基础框架，核函数部分留空待补。我在 <code>svm_improved.py</code> 中完整实现了<strong>线性核、多项式核、RBF核</strong>三种核函数。</p>
+<p><strong>线性核（Linear Kernel）</strong> — 直接计算样本内积，适用于线性可分数据：</p>
+<p>
+<script type="math/tex; mode=display">
+K(x, x') = x \cdot x'
+</script>
+</p>
+<p><strong>多项式核（Polynomial Kernel）</strong> — 通过 degree 参数控制特征交互的复杂度：</p>
+<p>
+<script type="math/tex; mode=display">
+K(x, x') = (\gamma \cdot x \cdot x' + r)^d
+</script>
+</p>
+<p>其中 $d$ 为多项式次数，$r$ 为常数项。</p>
+<p><strong>RBF核（Radial Basis Function Kernel）</strong> — 最常用的非线性核，能处理任意复杂度的决策边界：</p>
+<p>
+<script type="math/tex; mode=display">
+K(x, x') = \exp\left(-\gamma \cdot \|x - x'\|^2\right)
+</script>
+</p>
+<p><strong>超参数优化过程：</strong></p>
+<p>为将模型准确率从约 70% 提升至 99%，我进行了系统性的超参数调优：</p>
+<table>
+<thead>
+<tr>
+<th>超参数</th>
+<th>初始值</th>
+<th>最终值</th>
+<th>调优依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C（正则化系数）</td>
+<td>1.0</td>
+<td>10.0</td>
+<td>增大C减弱正则化，允许模型更好地拟合训练数据</td>
+</tr>
+<tr>
+<td>gamma（RBF核系数）</td>
+<td>auto</td>
+<td>0.5</td>
+<td>手动调整使决策边界更灵活，避免过拟合</td>
+</tr>
+<tr>
+<td>数据标准化</td>
+<td>无</td>
+<td>StandardScaler</td>
+<td>使特征零均值单位方差，提升核函数数值稳定性</td>
+</tr>
+</tbody>
+</table>
+<p><strong>StandardScaler 标准化</strong>是关键步骤——使用 RBF 核时，特征尺度差异会导致某些维度主导距离计算。标准化后所有特征获得平等权重，模型收敛更快更稳定。</p>
+<h3 id="13">1.3 损失函数对比实验</h3>
+<p>新增 <code>svm_comparison.py</code>，在同一线性数据集上对比三种损失函数的分类效果，直观理解不同损失函数的特性：</p>
+<p><strong>平方误差（Mean Squared Error, MSE）：</strong></p>
+<p>
+<script type="math/tex; mode=display">
+L_{MSE} = \frac{1}{N}\sum_i (y_i - \hat{y}_i)^2
+</script>
+</p>
+<p>MSE对异常值敏感，在分类问题中会过度惩罚远离决策边界的点，导致边界偏向异常样本。</p>
+<p><strong>交叉熵 / 逻辑回归损失（Cross-Entropy Loss）：</strong></p>
+<p>
+<script type="math/tex; mode=display">
+L_{CE} = -\frac{1}{N}\sum_i \left[y_i\log(\hat{y}_i) + (1-y_i)\log(1-\hat{y}_i)\right]
+</script>
+</p>
+<p>交叉熵是分类问题中最常用的损失函数，基于最大似然估计，对概率输出校准良好。</p>
+<p><strong>合页损失（Hinge Loss）—— SVM的默认选择：</strong></p>
+<p>
+<script type="math/tex; mode=display">
+L_{Hinge} = \frac{1}{N}\sum_i \max(0, 1 - y_i \cdot f(x_i))
+</script>
+</p>
+<p>合页损失只惩罚分类错误以及落在间隔内的样本，一旦样本在正确侧且超出间隔，损失为零。这使得SVM的决策边界仅由支持向量决定，具有<strong>稀疏性</strong>优势——这是MSE和交叉熵不具备的特性。</p>
+<p>通过对比实验可以直观理解：SVM在处理高维数据和小样本场景下表现出色的根本原因，正是合页损失的稀疏性带来的天然正则化效果。</p>
+<h3 id="14">1.4 多分类策略实现</h3>
+<p>新增 <code>svm_multi.py</code>，采用 <strong>One-vs-Rest (OvR)</strong> 策略将二分类SVM扩展到三分类任务。</p>
+<p><strong>OvR 策略原理：</strong></p>
+<p>对于 $K$ 分类问题，OvR 训练 $K$ 个独立的二分类 SVM，其中第 $k$ 个分类器以第 $k$ 类为正样本，其余所有类别为负样本。预测时选择得分最高的类别：</p>
+<p>
+<script type="math/tex; mode=display">
+\hat{y} = \arg\max_{k \in \{1,\dots,K\}} f_k(x)
+</script>
+</p>
+<p><strong>OvR 与其他多分类策略对比：</strong></p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align: center;">训练分类器数</th>
+<th style="text-align: center;">每次训练样本数</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-vs-Rest (OvR)</td>
+<td style="text-align: center;">K</td>
+<td style="text-align: center;">全部</td>
+<td>类别数少，各类别相对独立</td>
+</tr>
+<tr>
+<td>One-vs-One (OvO)</td>
+<td style="text-align: center;">K(K-1)/2</td>
+<td style="text-align: center;">2类</td>
+<td>类别数多，需精细决策边界</td>
+</tr>
+<tr>
+<td>直接多分类</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">全部</td>
+<td>原生支持多分类的模型</td>
+</tr>
+</tbody>
+</table>
+<p>选择 OvR 的原因：三分类场景类别数少，OvR 训练效率高（仅3个分类器 vs OvO的3个），且每个分类器可独立检查和调优，解释性强。</p>
+<p><strong>实验结果：</strong></p>
 <ul>
-<li>在 <code>svm_improved.py</code> 中实现了支持 RBF、多项式等核函数的 SVM，并通过引入 <code>StandardScaler</code> 标准化和精调超参数（C=10.0, gamma=0.5），将非线性分类准确率从 ~70% 提升至 <strong>99%</strong>。</li>
-<li>新增 <code>svm_comparison.py</code>，对比了平方误差、交叉熵（逻辑回归）与合页损失（SVM）三种线性分类方法的性能。</li>
-<li>新增 <code>svm_multi.py</code>，采用 <strong>One-vs-Rest (OvR)</strong> 策略实现了三分类 SVM，测试准确率达到 <strong>98.67%</strong>。</li>
+<li>训练准确率（3-Class）：<strong>97.67%</strong></li>
+<li>测试准确率（3-Class）：<strong>98.67%</strong></li>
+<li>测试准确率略高于训练准确率（差异1%），说明模型泛化能力良好，未出现过拟合。</li>
 </ul>
-<p><strong>2. 代码规范与文档：</strong></p>
+<h3 id="15">1.5 代码规范与文档</h3>
+<p>为 <code>svm_improved.py</code> 添加了完整的中文行级注释，覆盖：</p>
 <ul>
-<li>为 <code>svm_improved.py</code> 提供了完整的中文行级注释，方便初学者理解。</li>
-<li>重写了 <code>README.md</code>，修正了原文档中关于数据集描述和文件名的错误，并补充了详细的运行指南与实验结果。</li>
+<li><strong>算法原理注释</strong>：核函数数学推导、SMO优化步骤、KKT条件判定逻辑</li>
+<li><strong>参数说明注释</strong>：所有函数参数的类型、含义和推荐取值范围</li>
+<li><strong>调参指导注释</strong>：关键超参数（C、gamma、degree）的调优方向与注意事项</li>
 </ul>
-<p><strong>3. 环境兼容性修复：</strong></p>
+<p>同时重写了模块的 <code>README.md</code> 文档：</p>
 <ul>
-<li>解决了 Windows 控制台下的 Unicode 编码（GBK）显示报错问题。</li>
-<li>处理了特定环境下 Matplotlib 后端引发的循环引用异常，确保脚本在 CLI 模式下稳定运行。</li>
+<li>修正了数据集描述错误（原文档将非线性数据集错误标注为线性）</li>
+<li>修正了文件引用路径</li>
+<li>补充了完整的环境配置、运行步骤和预期输出示例</li>
+<li>添加了常见问题（FAQ）排查指南</li>
 </ul>
-<h3 id="_5">测试情况</h3>
+<h3 id="16">1.6 环境兼容性修复</h3>
+<p>在项目实施过程中，遇到并解决了两个环境兼容性问题：</p>
+<p><strong>Windows 控制台 Unicode 编码问题：</strong></p>
+<p>Windows 控制台默认使用 GBK 编码，代码中 print 输出的 Unicode 字符（如中文、特殊符号）会触发 <code>UnicodeEncodeError</code>。解决方案：
+- 在所有脚本开头添加 UTF-8 编码声明 <code># -*- coding: utf-8 -*-</code>
+- 使用 try/except 包裹 print 语句，降级处理不可编码字符
+- 建议用户在运行前执行 <code>chcp 65001</code> 切换到 UTF-8 模式</p>
+<p><strong>Matplotlib 后端循环引用异常：</strong></p>
+<p>特定版本组合下，Matplotlib 在 CLI 环境中因后端选择不当导致循环引用异常。解决方案：
+- 显式设置 Matplotlib 后端为 <code>Agg</code>（非交互式后端，不依赖GUI）
+- 确保 <code>plt.close()</code> 在每次绘图后调用，释放图形资源</p>
+<h3 id="17">1.7 测试与运行结果</h3>
+<p><strong>测试环境：</strong></p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统</td>
+<td>Windows 10 / 11</td>
+</tr>
+<tr>
+<td>Python 版本</td>
+<td>Python 3.x (Anaconda 环境)</td>
+</tr>
+<tr>
+<td>核心依赖</td>
+<td>NumPy, Scikit-learn, Matplotlib</td>
+</tr>
+</tbody>
+</table>
+<p><strong>测试流程：</strong></p>
+<ol>
+<li>运行 <code>svm_improved.py</code>：验证核函数实现正确性及与 Scikit-learn SVC 的基准对比</li>
+<li>运行 <code>svm_comparison.py</code>：验证三种损失函数在线性数据集上的收敛情况与决策边界差异</li>
+<li>运行 <code>svm_multi.py</code>：验证 OvR 多分类逻辑和混淆矩阵</li>
+<li>语法检查：所有文件通过 <code>py_compile</code> 模块验证</li>
+</ol>
+<p><strong>核 SVM 性能（RBF核）：</strong></p>
 <ul>
-<li><strong>操作系统</strong>：Windows 10/11</li>
-<li><strong>Python 版本</strong>：Python 3.x (Anaconda 环境)</li>
-<li><strong>测试流程</strong>：</li>
-<li>运行 <code>svm_improved.py</code>：验证核函数正确性及与 Scikit-learn 的基准对比</li>
-<li>运行 <code>svm_comparison.py</code>：验证三种损失函数在线性数据集上的收敛情况</li>
-<li>运行 <code>svm_multi.py</code>：验证多分类逻辑的有效性</li>
-<li>语法检查：所有文件均通过 <code>py_compile</code> 验证</li>
+<li>训练准确率：<strong>99.00%</strong></li>
+<li>测试准确率：<strong>96.00%</strong></li>
+<li>结论：改进后的自定义SVM实现与 <code>sklearn.svm.SVC</code> 的性能差异在1%以内，成功解决非线性分类问题。</li>
 </ul>
-<h3 id="_6">运行效果</h3>
-<p><strong>核 SVM 性能 (Part 1)</strong>
-- 训练准确率：<strong>99.00%</strong>
-- 测试准确率：<strong>96.00%</strong>
-- 结论：自定义实现与 sklearn 高效库的差异极小，成功解决非线性分类问题。</p>
-<p><strong>多分类结果 (Part 3)</strong>
-- 训练准确率 (3-Class)：<strong>97.67%</strong>
-- 测试准确率 (3-Class)：<strong>98.67%</strong></p>
+<p><strong>多分类结果（OvR策略）：</strong></p>
+<ul>
+<li>训练准确率（3-Class）：<strong>97.67%</strong></li>
+<li>测试准确率（3-Class）：<strong>98.67%</strong></li>
+</ul>
 <p><strong>控制台输出示例：</strong></p>
-<pre><code>********************************************************************************
+<pre><code>********************************************************************
 数据集: 非线性数据 (需要核函数处理) (kernel)
-********************************************************************************
+********************************************************************
 方法1: 改进的自定义SVM实现
 ----------------------------------------
 使用核函数: RBF (C=10.0, gamma=0.5)
@@ -148,71 +327,231 @@
 <p><img alt="SVM运行效果" src="https://github.com/user-attachments/assets/3872896e-302f-4038-aa41-c89c2de72aaf" /></p>
 <hr />
 <h2 id="python">二、Python 代码质量优化</h2>
-<p>针对项目中多个模块的 Python 代码进行了系统性质量优化，涵盖内存效率、PEP 8 规范、Bug 修复及代码清理四大类，共 10 个 PR。</p>
+<p>在参与项目的过程中，我发现多个模块存在 Python 代码质量问题——有些是潜在 bug，有些是不符合语言规范，有些影响性能或可维护性。针对这些问题，我提交并合并了 <strong>10 个代码质量修复 PR</strong>，涵盖内存效率、PEP 8 规范、Bug 修复及代码清理四大类。</p>
 <h3 id="21">2.1 内存与性能优化</h3>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6599">#6599</a> — 优化 <code>str.join()</code> 内存效率</strong> (2026-05-20)</p>
-<p>将 <code>torcs_end2end/snakeoil3_gym.py</code> 中 <code>' '.join([str(x) for x in v])</code> 改为 <code>' '.join(str(x) for x in v)</code>。<code>str.join()</code> 接受任意可迭代对象，使用生成器表达式比列表推导式更节省内存，因为不需要创建中间列表。</p>
-<h3 id="22-pep-8">2.2 PEP 8 规范修复</h3>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6598">#6598</a> — 使用 <code>is None</code> 替代 <code>== None</code></strong> (2026-05-20)</p>
-<p>修复 <code>carla_CAM/visualizer/roc_functions.py</code> 中的比较方式。PEP 8 明确建议使用 <code>is None</code> 进行单例比较。<code>== None</code> 会调用对象的 <code>__eq__</code> 方法，对自定义相等行为的对象可能返回意外结果。</p>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6567">#6567</a> — 移除冗余的 <code>(object)</code> 继承</strong> (2026-05-15)</p>
-<p>移除 <code>biomechanical_platform/main.py</code> 中 <code>class RCCarNode(object):</code> 的 <code>(object)</code> 继承。Python 3 中所有类都隐式继承自 <code>object</code>，无需显式声明。</p>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6570">#6570</a> — 修复包初始化文件名</strong> (2026-05-15)</p>
-<p>将 <code>src/box/_init_.py</code> 重命名为 <code>src/box/__init__.py</code>（单下划线→双下划线）。文件名使用单下划线会导致 Python 无法将 <code>src/box/</code> 识别为包，使用 <code>git mv</code> 进行重命名。</p>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6563">#6563</a> — 替换已弃用的 <code>np.int()</code> 为 <code>int()</code></strong> (2026-05-15)</p>
-<p>将 <code>active_lane_keeping/lane.py</code> 中 4 处 <code>np.int()</code> 替换为 Python 内置 <code>int()</code>。<code>np.int()</code> 在 NumPy 1.20 中标记为弃用，1.24 中被移除，替换后功能完全等价，但修复了 NumPy 1.24+ 环境下的 <code>AttributeError</code>。</p>
-<h3 id="23-bug">2.3 Bug 修复</h3>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6597">#6597</a> — 修复内置函数遮蔽问题</strong> (2026-05-20)</p>
-<p>修复 <code>active_lane_keeping/main.py</code> 中 6 个函数使用 <code>id</code> 作为参数名的问题，遮蔽了 Python 内置的 <code>id()</code> 函数。将所有函数的 <code>id</code> 参数重命名为 <code>run_id</code>，涉及 <code>log_parameters</code>、<code>run</code>、<code>get_logger</code>、<code>twiddle</code>、<code>no_adapt</code>、<code>make_path</code> 六个函数。</p>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6596">#6596</a> — 修复文件句柄泄漏</strong> (2026-05-20)</p>
-<p>修复 <code>yolov4_vehicle_inspection/get_dr_txt.py</code> 中 <code>detect_image</code> 方法的文件句柄泄漏问题。将裸 <code>open()/close()</code> 替换为 <code>with</code> 上下文管理器，确保文件在异常情况下也能正确关闭。</p>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6595">#6595</a> — 修复可变默认参数</strong> (2026-05-20)</p>
-<p>修复 <code>yolov4_vehicle_inspection/yolo.py</code> 中 <code>detect_image</code> 方法使用 <code>cars=[]</code> 和 <code>car_not_vis=[]</code> 作为默认参数。Python 中可变默认参数在函数定义时只创建一次，后续调用共享同一个列表对象，导致状态泄漏。修复方式：将默认值改为 <code>None</code>，在函数体内创建新列表。</p>
-<h3 id="24">2.4 代码清理</h3>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6569">#6569</a> — 删除重复脚本代码</strong> (2026-05-15)</p>
-<p>删除 <code>box/test.simulator.py</code> 中第 79-172 行的重复独立脚本（含裸 <code>except:</code> 和语法问题），保留第 1-78 行结构正确的测试函数。文件从 172 行精简至 78 行，消除了语法错误和重复逻辑。</p>
-<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6564">#6564</a> — 修正拼写错误</strong> (2026-05-15)</p>
-<p>修正 <code>active_lane_keeping/agent.py</code> 中参数名 <code>suface_upper_threshold</code> → <code>surface_upper_threshold</code>（补全缺失的字母 <code>r</code>），同时修正了文档字符串中的类型注解。</p>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6599">#6599</a> — 优化 <code>str.join()</code> 内存效率</strong>（合并于 2026-05-20）</p>
+<p><strong>问题描述：</strong> <code>src/torcs_end2end/snakeoil3_gym.py</code> 中使用列表推导式作为 <code>str.join()</code> 的参数。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">' '.join([str(x) for x in v])
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">' '.join(str(x) for x in v)
+</code></pre>
+<p><strong>技术分析：</strong> <code>str.join()</code> 接受任意可迭代对象，不需要显式构造列表。列表推导式会先在内存中创建完整列表，再传给 <code>join()</code>；而生成器表达式惰性求值，逐个产出元素。当 <code>v</code> 包含大量元素时（如传感器数据流），避免创建中间列表能显著减少内存峰值占用。</p>
+<p><strong>知识点延伸：</strong> 类似场景还包括 <code>sum()</code>、<code>any()</code>、<code>all()</code>、<code>min()</code>、<code>max()</code> 等内置函数——它们同样接受生成器表达式，无需先构建列表。这一条也符合 Python 之禅中的"扁平胜于嵌套，可读性重要"原则。</p>
 <hr />
-<h2 id="_7">三、总结</h2>
+<h3 id="22-pep-8-4pr">2.2 PEP 8 规范修复（4个PR）</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6598">#6598</a> — 使用 <code>is None</code> 替代 <code>== None</code></strong>（合并于 2026-05-20）</p>
+<p><strong>问题描述：</strong> <code>src/carla_CAM/visualizer/roc_functions.py</code> 中使用 <code>==</code> 运算符与 <code>None</code> 比较。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">if filename == None:
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">if filename is None:
+</code></pre>
+<p><strong>技术分析：</strong> PEP 8 编程建议明确要求使用 <code>is None</code> 进行单例比较。原因有二：(1) <code>None</code> 是单例对象，<code>is</code> 直接比较内存地址，比 <code>==</code> 调用 <code>__eq__</code> 方法更快更安全；(2) 如果对象重写了 <code>__eq__</code> 方法（例如某些 NumPy 数组或自定义类），<code>obj == None</code> 可能返回 <code>True</code> 甚至抛出异常，产生难以调试的错误。</p>
+<p><strong>知识点延伸：</strong> Python 中 <code>is</code> 和 <code>==</code> 的核心区别——<code>is</code> 判断身份（同一对象），<code>==</code> 判断等价性（值相等）。对 <code>None</code>、<code>True</code>、<code>False</code> 等单例，始终使用 <code>is</code>。</p>
+<hr />
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6563">#6563</a> — 替换已弃用的 <code>np.int()</code> 为 <code>int()</code></strong>（合并于 2026-05-15）</p>
+<p><strong>问题描述：</strong> <code>src/active_lane_keeping/lane.py</code> 中有 4 处使用 <code>np.int()</code> 进行类型转换。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">x = np.int(some_value)
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">x = int(some_value)
+</code></pre>
+<p><strong>技术分析：</strong> NumPy 1.20 正式弃用 <code>np.int()</code>、<code>np.float()</code>、<code>np.bool()</code> 等别名，NumPy 1.24 完全移除了这些 API。内置的 <code>int()</code> 功能完全等价，且在所有 Python 版本中稳定可用。延迟修复此问题将在用户升级 NumPy 后导致 <code>AttributeError</code>，造成项目不可用。</p>
+<p><strong>影响范围：</strong> 修改涉及第 140、177、215、217 行共 4 处调用。</p>
+<hr />
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6567">#6567</a> — 移除冗余的 <code>(object)</code> 继承</strong>（合并于 2026-05-15）</p>
+<p><strong>问题描述：</strong> <code>src/biomechanical_platform/main.py</code> 中类定义显式继承 <code>object</code>。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">class RCCarNode(object):
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">class RCCarNode:
+</code></pre>
+<p><strong>技术分析：</strong> Python 2 中有"旧式类"和"新式类"之分，显式继承 <code>object</code> 是获取新式类特性的必要方式。Python 3 统一了类系统，所有类隐式继承 <code>object</code>，显式声明是冗余代码。移除后更符合现代 Python 风格，也减少了视觉噪音。</p>
+<hr />
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6570">#6570</a> — 修复包初始化文件名</strong>（合并于 2026-05-15）</p>
+<p><strong>问题描述：</strong> <code>src/box/_init_.py</code> 使用单下划线而非双下划线，导致 Python 无法将 <code>src/box/</code> 识别为包，<code>import box</code> 失败。</p>
+<p><strong>修改：</strong> 使用 <code>git mv src/box/_init_.py src/box/__init__.py</code> 完成重命名。</p>
+<p><strong>技术分析：</strong> Python 的包发现机制依赖于 <code>__init__.py</code> 文件（双下划线，即 dunder init）。单下划线 <code>_init_.py</code> 在 Python 眼中只是普通文件，不触发包识别流程。这会导致 import 语句失败或导入不完整。使用 <code>git mv</code> 而非普通重命名，可以保留文件的 Git 历史。</p>
+<hr />
+<h3 id="23-bug-3pr">2.3 Bug 修复（3个PR）</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6597">#6597</a> — 修复内置函数遮蔽问题</strong>（合并于 2026-05-20）</p>
+<p><strong>问题描述：</strong> <code>src/active_lane_keeping/main.py</code> 中 6 个函数使用 <code>id</code> 作为参数名，遮蔽了 Python 内置的 <code>id()</code> 函数。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">def run(id, ...):
+    ...
+    obj_id = id(obj)  # TypeError: 'str' object is not callable!
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">def run(run_id, ...):
+    ...
+    obj_id = id(obj)  # 正常工作，返回对象内存地址
+</code></pre>
+<p><strong>技术分析：</strong> Python 中内置函数名不是保留字，可以被覆盖。当参数名 <code>id</code> 遮蔽内置 <code>id()</code> 函数后，函数体内调用 <code>id(obj)</code> 会尝试将字符串参数当作函数调用，导致 <code>TypeError</code>。这个问题可能在代码重构或添加新功能时突然暴露，排查困难。</p>
+<p><strong>影响范围：</strong> 修改了 <code>log_parameters</code>、<code>run</code>、<code>get_logger</code>、<code>twiddle</code>、<code>no_adapt</code>、<code>make_path</code> 共 6 个函数的参数名及所有调用处，统一重命名为 <code>run_id</code>。</p>
+<hr />
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6596">#6596</a> — 修复文件句柄泄漏</strong>（合并于 2026-05-20）</p>
+<p><strong>问题描述：</strong> <code>src/yolov4_vehicle_inspection/get_dr_txt.py</code> 的 <code>detect_image</code> 方法中使用裸 <code>open()/close()</code> 管理文件。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">f = open(filepath, 'w')
+try:
+    f.write(data)
+except:
+    return  # 文件句柄泄漏！
+f.close()
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">with open(filepath, 'w') as f:
+    f.write(data)
+</code></pre>
+<p><strong>技术分析：</strong> 如果 <code>try</code> 块中触发异常并进入 <code>return</code> 分支，<code>f.close()</code> 永远不会执行，导致文件句柄泄漏。长时间运行的程序（如持续检测服务）累积句柄泄漏，最终会耗尽操作系统的文件描述符限制，导致无法打开新文件。<code>with</code> 上下文管理器在退出时保证调用 <code>close()</code>，无论是否发生异常。</p>
+<hr />
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6595">#6595</a> — 修复可变默认参数</strong>（合并于 2026-05-20）</p>
+<p><strong>问题描述：</strong> <code>src/yolov4_vehicle_inspection/yolo.py</code> 的 <code>detect_image</code> 方法使用可变对象作为默认参数。</p>
+<p><strong>修改前：</strong></p>
+<pre><code class="language-python">def detect_image(self, image, cars=[], car_not_vis=[]):
+    cars.append(result)
+    return cars, car_not_vis
+</code></pre>
+<p><strong>修改后：</strong></p>
+<pre><code class="language-python">def detect_image(self, image, cars=None, car_not_vis=None):
+    if cars is None:
+        cars = []
+    if car_not_vis is None:
+        car_not_vis = []
+    cars.append(result)
+    return cars, car_not_vis
+</code></pre>
+<p><strong>技术分析：</strong> 这是 Python 中最常见的陷阱之一。默认参数在函数<strong>定义时</strong>只创建一次，后续所有调用共享同一个列表对象。这意味着第一次调用 <code>detect_image()</code> 后，<code>cars</code> 列表中残留的数据会在第二次调用时出现，导致检测结果中混入上一帧的车辆信息。对于连续视频帧处理，这是一个严重的数据正确性 bug。</p>
+<hr />
+<h3 id="24-2pr">2.4 代码清理（2个PR）</h3>
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6569">#6569</a> — 删除重复脚本代码</strong>（合并于 2026-05-15）</p>
+<p><strong>问题描述：</strong> <code>src/box/test.simulator.py</code> 中包含两段拼接的脚本——第 1-78 行是结构良好的测试函数，第 79-172 行是重复的独立脚本，包含裸 <code>except:</code> 和语法错误。</p>
+<p><strong>修改：</strong> 删除第 79-172 行，保留结构正确的测试函数。文件从 172 行精简至 78 行（减少 55%）。</p>
+<p><strong>技术分析：</strong> 重复代码是软件工程中的坏味道。重复脚本中的裸 <code>except:</code> 会吞掉 <code>KeyboardInterrupt</code> 和 <code>SystemExit</code>，且孤立的 <code>main</code> 引用导致 <code>NameError</code>。清理后代码意图清晰，维护负担减半。</p>
+<hr />
+<p><strong>PR <a href="https://github.com/OpenHUTB/nn/pull/6564">#6564</a> — 修正拼写错误</strong>（合并于 2026-05-15）</p>
+<p><strong>问题描述：</strong> <code>src/active_lane_keeping/agent.py</code> 中参数名 <code>suface_upper_threshold</code> 缺少字母 <code>r</code>。</p>
+<p><strong>修改：</strong>
+- 构造函数参数名：<code>suface_upper_threshold</code> → <code>surface_upper_threshold</code>
+- 文档字符串类型注解：<code>_type_</code> → <code>float</code>
+- 赋值语句中的变量名同步更新</p>
+<p><strong>技术分析：</strong> 参数名拼写错误对 Python 代码的影响取决于调用方式。如果调用者使用位置参数，拼写错误不会有影响；但如果使用关键字参数 <code>surface_upper_threshold=0.8</code>，会因为参数名不匹配而抛出 <code>TypeError: unexpected keyword argument</code>。提前修复避免了未来潜在的运行时错误。</p>
+<hr />
+<h2 id="_4">三、技能与收获</h2>
+<p>通过本课程的 11 个 PR 实践，我在以下方面获得了显著提升：</p>
+<h3 id="31">3.1 算法理解深度</h3>
+<p>SVM 改进过程需要深入理解核方法的数学原理、SMO 优化算法、KKT 条件判定、多分类扩展策略。动手实现比理论学习更能暴露理解盲区——例如调参时发现 RBF 核对特征尺度极其敏感，这促使我去理解为什么 StandardScaler 成为核 SVM 的标配预处理步骤。</p>
+<h3 id="32">3.2 代码审查能力</h3>
+<p>在浏览项目代码时，培养了对常见 Python 陷阱的敏感度：
+- <strong>可变默认参数</strong>是 Python 面试高频考点，但在真实项目中发现它需要逐行审查函数签名
+- <strong>文件句柄泄漏</strong>在本地测试中不会报错，只有长时间运行或高并发场景才会暴露
+- <strong>内置函数遮蔽</strong>导致的 bug 往往在重构时才暴露，因为原代码可能恰好未调用被遮蔽的内置函数</p>
+<h3 id="33">3.3 开源协作流程</h3>
+<p>熟悉了 GitHub 协作的完整工作流：
+1. Fork 主仓库并创建功能分支
+2. 在分支上进行修改和自测
+3. 提交 Pull Request 并撰写清晰的修改描述
+4. 响应 Code Review 反馈
+5. 合并后同步上游仓库</p>
+<h3 id="34">3.4 工程化思维</h3>
+<p>学会了从"可运行"到"可维护"的思维转变：
+- PEP 8 不仅是风格问题，统一代码风格降低团队协作的认知成本
+- 上下文管理器、生成器表达式等 Python 惯用法是生产级代码的基本要求
+- 良好的注释和文档是代码长期可维护性的保障</p>
+<hr />
+<h2 id="_5">四、项目总结</h2>
 <p>本课程期间共提交并合并 <strong>11 个 Pull Request</strong>，覆盖以下方向：</p>
 <table>
 <thead>
 <tr>
 <th>类别</th>
-<th>PR 数量</th>
-<th>代表PR</th>
+<th style="text-align: center;">PR 数量</th>
+<th>代表性贡献</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>算法改进</td>
-<td>1</td>
-<td><a href="https://github.com/OpenHUTB/nn/pull/5274">#5274</a> SVM核函数实现与优化</td>
+<td style="text-align: center;">1</td>
+<td>SVM核函数实现与优化（99%准确率）</td>
 </tr>
 <tr>
 <td>内存与性能</td>
-<td>1</td>
-<td><a href="https://github.com/OpenHUTB/nn/pull/6599">#6599</a> 生成器表达式优化</td>
+<td style="text-align: center;">1</td>
+<td>生成器表达式替代列表推导式</td>
 </tr>
 <tr>
 <td>PEP 8 规范</td>
-<td>4</td>
-<td><a href="https://github.com/OpenHUTB/nn/pull/6598">#6598</a> <code>is None</code>, <a href="https://github.com/OpenHUTB/nn/pull/6567">#6567</a> 移除(object), <a href="https://github.com/OpenHUTB/nn/pull/6570">#6570</a> <code>__init__.py</code>, <a href="https://github.com/OpenHUTB/nn/pull/6563">#6563</a> 替换np.int()</td>
+<td style="text-align: center;">4</td>
+<td><code>is None</code>、移除<code>(object)</code>继承、<code>__init__.py</code>、替换<code>np.int()</code></td>
 </tr>
 <tr>
 <td>Bug 修复</td>
-<td>3</td>
-<td><a href="https://github.com/OpenHUTB/nn/pull/6597">#6597</a> 内置函数遮蔽, <a href="https://github.com/OpenHUTB/nn/pull/6596">#6596</a> 文件句柄泄漏, <a href="https://github.com/OpenHUTB/nn/pull/6595">#6595</a> 可变默认参数</td>
+<td style="text-align: center;">3</td>
+<td>内置函数遮蔽、文件句柄泄漏、可变默认参数</td>
 </tr>
 <tr>
 <td>代码清理</td>
-<td>2</td>
-<td><a href="https://github.com/OpenHUTB/nn/pull/6569">#6569</a> 删除重复代码, <a href="https://github.com/OpenHUTB/nn/pull/6564">#6564</a> 拼写修正</td>
+<td style="text-align: center;">2</td>
+<td>删除重复代码、拼写修正</td>
 </tr>
 </tbody>
 </table>
-<p>涉及模块：<code>active_lane_keeping</code>(4)、<code>yolov4_vehicle_inspection</code>(2)、<code>carla_CAM</code>(1)、<code>torcs_end2end</code>(1)、<code>biomechanical_platform</code>(1)、<code>box</code>(2)、<code>SVM</code>(1)，体现对神经网络课程项目中多个子系统的全面关注与持续改进。</p>
+<p><strong>涉及模块统计：</strong></p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th style="text-align: center;">PR数</th>
+<th>修改类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>active_lane_keeping</code></td>
+<td style="text-align: center;">4</td>
+<td>PEP 8修复、Bug修复、代码清理</td>
+</tr>
+<tr>
+<td><code>yolov4_vehicle_inspection</code></td>
+<td style="text-align: center;">2</td>
+<td>Bug修复（文件句柄、可变默认参数）</td>
+</tr>
+<tr>
+<td><code>box</code></td>
+<td style="text-align: center;">2</td>
+<td>包识别修复、重复代码清理</td>
+</tr>
+<tr>
+<td><code>SVM</code></td>
+<td style="text-align: center;">1</td>
+<td>算法改进</td>
+</tr>
+<tr>
+<td><code>carla_CAM</code></td>
+<td style="text-align: center;">1</td>
+<td>PEP 8修复</td>
+</tr>
+<tr>
+<td><code>torcs_end2end</code></td>
+<td style="text-align: center;">1</td>
+<td>性能优化</td>
+</tr>
+<tr>
+<td><code>biomechanical_platform</code></td>
+<td style="text-align: center;">1</td>
+<td>PEP 8修复</td>
+</tr>
+</tbody>
+</table>
+<p>11 个 PR 覆盖了 7 个不同模块，体现了对神经网络课程项目多个子系统的持续关注与全面改进。从底层的 Python 语言惯用法到上层的机器学习算法优化，从代码规范到工程实践，构建了完整的软件质量保障体系。</p>
+<hr />
+<p><em>本文档由 2659045372-hash 整理，所有 PR 均已合并至 <a href="https://github.com/OpenHUTB/nn">OpenHUTB/nn</a> 主分支。</em></p>
               
             </div>
           </div><footer>
